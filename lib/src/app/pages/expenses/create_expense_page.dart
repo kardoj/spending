@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:decimal/decimal.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -9,7 +12,7 @@ import 'package:collection/collection.dart';
 import 'package:spending/src/app/pages/expenses/expenses_page.dart';
 import 'package:spending/src/domain/expense/expense_repository.dart';
 import 'package:spending/src/domain/expense_category/expense_category_repository.dart';
-import 'package:spending/src/infrastructure/database_exporter.dart';
+import 'package:spending/src/infrastructure/DatabaseBackuper.dart';
 
 import 'expense_summary_page.dart';
 
@@ -90,7 +93,25 @@ class _ExpenseFormState extends State<ExpenseForm> {
       await Permission.storage.request();
     }
 
-    await DatabaseExporter.exportAndroid();
+    await DatabaseBackuper.backupAndroid();
+  }
+
+  Future<void> _importDatabase() async {
+    var status = await Permission.storage.status;
+    if (status.isDenied) {
+      await Permission.storage.request();
+    }
+
+    var selectedFile = await FilePicker.pickFile(
+      type: FileType.any,
+      allowedExtensions: ["db"]
+    );
+
+    if (selectedFile == null) {
+      return; // User cancelled.
+    }
+
+    await DatabaseBackuper.restoreAndroid(File(selectedFile.path!));
   }
 
   @override
@@ -103,11 +124,14 @@ class _ExpenseFormState extends State<ExpenseForm> {
             onSelected: (String value) {
               if (value == "export_database") {
                 _exportDatabase();
+              } else if (value == "import_database") {
+                _importDatabase();
               }
             },
             itemBuilder: (BuildContext context) {
               return [
                 const PopupMenuItem(value: 'export_database', child: Text('Export database')),
+                const PopupMenuItem(value: 'import_database', child: Text('Import database'))
               ];
             },
           ),
