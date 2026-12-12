@@ -23,8 +23,8 @@ if (flutterVersionName == null) {
 }
 
 android {
-    ndkVersion = "26.3.11579264"
-    compileSdkVersion 35
+    ndkVersion = "28.2.13676358"
+    compileSdkVersion 37
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
